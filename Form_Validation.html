@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คำร้องขอโอนย้ายสาขาวิชา มจท16</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="bg-white shadow-lg rounded-lg p-6 w-full max-w-2xl">
+    <h2 class="text-2xl font-bold mb-4 text-center text-green-800">แบบฟอร์มคำร้องขอโอนย้ายสาขาวิชา (มจท16)</h2>
+    
+    <form id="transferForm" class="space-y-4">
+
+      <div>
+        <label class="block font-medium">ชื่อ-นามสกุล</label>
+        <input type="text" name="fullname" class="w-full border rounded p-2" required>
+        <p class="text-red-500 text-sm hidden">กรุณากรอกชื่อ-นามสกุล</p>
+      </div>
+
+ 
+      <div>
+        <label class="block font-medium">รหัสนักศึกษา</label>
+        <input type="text" name="studentId" class="w-full border rounded p-2" maxlength="10" required>
+        <p class="text-red-500 text-sm hidden">รหัสนักศึกษาต้องมี 10 หลัก</p>
+      </div>
+
+ 
+      <div>
+        <label class="block font-medium">คณะ / สาขาเดิม</label>
+        <input type="text" name="oldMajor" class="w-full border rounded p-2" required>
+        <p class="text-red-500 text-sm hidden">กรุณากรอกคณะ / สาขาเดิม</p>
+      </div>
+
+  
+      <div>
+        <label class="block font-medium">คณะ / สาขาที่ต้องการย้าย</label>
+        <input type="text" name="newMajor" class="w-full border rounded p-2" required>
+        <p class="text-red-500 text-sm hidden">กรุณากรอกคณะ / สาขาใหม่</p>
+      </div>
+
+
+      <div>
+        <label class="block font-medium">เบอร์โทร</label>
+        <input type="text" name="phone" class="w-full border rounded p-2" required>
+        <p class="text-red-500 text-sm hidden">เบอร์โทรต้องมี 9–10 หลัก</p>
+      </div>
+
+
+      <div>
+        <label class="block font-medium">Email</label>
+        <input type="email" name="email" class="w-full border rounded p-2" required>
+        <p class="text-red-500 text-sm hidden">กรุณากรอกอีเมลให้ถูกต้อง</p>
+      </div>
+
+
+      <div>
+        <label class="block font-medium">เหตุผลในการขอย้าย</label>
+        <textarea name="reason" rows="4" class="w-full border rounded p-2" required></textarea>
+        <p class="text-red-500 text-sm hidden">เหตุผลต้องมีอย่างน้อย 10 ตัวอักษร</p>
+      </div>
+
+
+      <button type="submit" class="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700">
+        ส่งคำร้อง
+      </button>
+    </form>
+  </div>
+
+  <!-- Modal -->
+  <div id="resultModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+      <h3 class="text-lg font-bold mb-4">ข้อมูลคำร้องของคุณ</h3>
+      <div id="resultContent" class="space-y-2"></div>
+      <button onclick="document.getElementById('resultModal').classList.add('hidden')" 
+              class="mt-4 w-full bg-red-500 text-white p-2 rounded hover:bg-red-600">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+<script>
+document.getElementById('transferForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  let isValid = true;
+  const form = e.target;
+  const fullname = form.fullname.value.trim();
+  const studentId = form.studentId.value.trim();
+  const oldMajor = form.oldMajor.value.trim();
+  const newMajor = form.newMajor.value.trim();
+  const phone = form.phone.value.trim();
+  const email = form.email.value.trim();
+  const reason = form.reason.value.trim();
+
+
+  form.querySelectorAll('p.text-red-500').forEach(el => el.classList.add('hidden'));
+
+  // Validation
+  if (!fullname) { showError('fullname'); isValid = false; }
+  if (!/^\d{10}$/.test(studentId)) { showError('studentId'); isValid = false; }
+  if (!oldMajor) { showError('oldMajor'); isValid = false; }
+  if (!newMajor) { showError('newMajor'); isValid = false; }
+  if (!/^\d{9,10}$/.test(phone)) { showError('phone'); isValid = false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email'); isValid = false; }
+  if (reason.length < 10) { showError('reason'); isValid = false; }
+
+  if (!isValid) return;
+
+
+  document.getElementById('resultContent').innerHTML = `
+    <p><strong>ชื่อ-นามสกุล:</strong> ${fullname}</p>
+    <p><strong>รหัสนักศึกษา:</strong> ${studentId}</p>
+    <p><strong>คณะ/สาขาเดิม:</strong> ${oldMajor}</p>
+    <p><strong>คณะ/สาขาที่ต้องการย้าย:</strong> ${newMajor}</p>
+    <p><strong>เบอร์โทร:</strong> ${phone}</p>
+    <p><strong>Email:</strong> ${email}</p>
+    <p><strong>เหตุผล:</strong> ${reason}</p>
+  `;
+  document.getElementById('resultModal').classList.remove('hidden');
+
+  function showError(fieldName) {
+    form.querySelector(`[name="${fieldName}"]`).nextElementSibling.classList.remove('hidden');
+  }
+});
+</script>
+</body>
+</html>
